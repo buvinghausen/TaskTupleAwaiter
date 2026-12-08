@@ -62,20 +62,20 @@ abstract partial class AwaiterAdapter
 	public static AwaiterAdapter CreateTaskWhenAll(Task<object>[] tasks, bool? continueOnCapturedContext = null) => continueOnCapturedContext != null
 			? new ConfiguredTaskAwaiterAdapter(
 				Task.WhenAll(tasks).ConfigureAwait(continueOnCapturedContext.Value).GetAwaiter(),
-				$"await Task.WhenAll(…).ConfigureAwait({continueOnCapturedContext.Value})")
-			: new TaskAwaiterAdapter(Task.WhenAll(tasks).GetAwaiter(), "await Task.WhenAll(…)");
+				$"await Task.WhenAll(...).ConfigureAwait({continueOnCapturedContext.Value})")
+			: new TaskAwaiterAdapter(Task.WhenAll(tasks).GetAwaiter(), "await Task.WhenAll(...)");
 
 	public static AwaiterAdapter CreateVoidResultTaskWhenAll(Task[] tasks, bool? continueOnCapturedContext = null) => continueOnCapturedContext != null
 			? new VoidResultConfiguredTaskAwaiterAdapter(
 				Task.WhenAll(tasks).ConfigureAwait(continueOnCapturedContext.Value).GetAwaiter(),
-				$"await Task.WhenAll(…).ConfigureAwait({continueOnCapturedContext.Value})")
-			: new VoidResultTaskAwaiterAdapter(Task.WhenAll(tasks).GetAwaiter(), "await Task.WhenAll(…)");
+				$"await Task.WhenAll(...).ConfigureAwait({continueOnCapturedContext.Value})")
+			: new VoidResultTaskAwaiterAdapter(Task.WhenAll(tasks).GetAwaiter(), "await Task.WhenAll(...)");
 
 	public static AwaiterAdapter CreateTaskTupleAwaiter(Task<object>[] tasks, bool? continueOnCapturedContext = null)
 	{
 		if (continueOnCapturedContext != null)
 		{
-			var description = $"await (t, …).ConfigureAwait({continueOnCapturedContext.Value})";
+			var description = $"await (t, ...).ConfigureAwait({continueOnCapturedContext.Value})";
 
 			return tasks.Length switch
 			{
@@ -137,7 +137,7 @@ abstract partial class AwaiterAdapter
 		}
 		else
 		{
-			const string Description = "await (t, …)";
+			const string Description = "await (t, ...)";
 
 			return tasks.Length switch
 			{
@@ -189,7 +189,7 @@ abstract partial class AwaiterAdapter
 	{
 		if (continueOnCapturedContext != null)
 		{
-			var description = $"await (t, …).ConfigureAwait({continueOnCapturedContext.Value})";
+			var description = $"await (t, ...).ConfigureAwait({continueOnCapturedContext.Value})";
 			return tasks.Length switch
 			{
 				1 => new VoidResultConfiguredTaskAwaiterAdapter(
@@ -250,7 +250,7 @@ abstract partial class AwaiterAdapter
 		}
 		else
 		{
-			const string Description = "await (t, …)";
+			const string Description = "await (t, ...)";
 
 			return tasks.Length switch
 			{

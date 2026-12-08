@@ -22,9 +22,9 @@ Planned as **3.0.0**: removing a target framework is a breaking change. Implemen
 - The `netstandard2.0` build is now covered by the full test suite (run on .NET Framework 4.7.2). Previously that build
   shipped untested.
 
-### Using 3.x on .NET Framework 4.6.2–4.7.1
+### Using 3.x on .NET Framework 4.6.2-4.7.1
 These versions resolve the `netstandard2.0` build, which depends on .NET Standard facade assemblies (`netstandard.dll`,
-`System.Runtime.dll`, …) copied next to your app. Those facades need **binding redirects**:
+`System.Runtime.dll`, ...) copied next to your app. Those facades need **binding redirects**:
 
 - **SDK-style or `PackageReference` projects (console, WinForms, WPF, services):** redirects are generated
   automatically. Make sure you haven't turned off `<AutoGenerateBindingRedirects>`.
@@ -47,7 +47,7 @@ API are expected to stay the same across the major version.
 
 ### Added
 - `net9.0` target. The generated `Task.WhenAll(...)` binds to `Task.WhenAll(ReadOnlySpan<Task>)`, stack-allocating the
-  task buffer (typed tuples allocate 20–57% less per `await` than on `net8.0`).
+  task buffer (typed tuples allocate 20-57% less per `await` than on `net8.0`).
 - BenchmarkDotNet harness in `benches/`.
 
 ### Changed

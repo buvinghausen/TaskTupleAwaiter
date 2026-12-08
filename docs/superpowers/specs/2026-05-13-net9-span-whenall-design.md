@@ -1,4 +1,4 @@
-# Design — net9.0 TFM + span-based `Task.WhenAll` + BenchmarkDotNet
+# Design - net9.0 TFM + span-based `Task.WhenAll` + BenchmarkDotNet
 
 **Date:** 2026-05-13
 **Status:** Drafted, pending review
@@ -17,7 +17,7 @@ Task.WhenAll(tasks.Item1, tasks.Item2, ..., tasks.ItemN)
 
 That call binds to `Task.WhenAll(params Task[])`, which heap-allocates a `Task[N]` on every await. For a tuple of arity 16, that is 16 references plus array header per await.
 
-.NET 9 added `Task.WhenAll(scoped ReadOnlySpan<Task>)` (and its `Task<TResult>` flavor). For this library, compiling the generated awaiter calls in the `net9.0` target is what enables binding to the span overload and stack-allocating the buffer — zero heap allocation.
+.NET 9 added `Task.WhenAll(scoped ReadOnlySpan<Task>)` (and its `Task<TResult>` flavor). For this library, compiling the generated awaiter calls in the `net9.0` target is what enables binding to the span overload and stack-allocating the buffer - zero heap allocation.
 
 .NET 11 / C# 15's headline feature for async perf is *runtime async*. It is a **caller-side compile feature**: the consumer's async method codegen changes. The library's awaiter structs already implement the standard `ICriticalNotifyCompletion` / `IsCompleted` / `GetResult` pattern, so consumers compiling with `runtime-async=on` benefit automatically. **No library changes are required for runtime async**, and the tests already opt in for `net11.0`.
 
@@ -32,7 +32,7 @@ In scope:
 Out of scope:
 - Dropping `record struct` in favor of `struct` (speculative; would be benchmark-driven future work).
 - `[MethodImpl(AggressiveInlining)]` annotations (same reason).
-- A `net11.0` TFM for the library (no library code difference between net9 and net11 — runtime async benefits consumers, not library authors).
+- A `net11.0` TFM for the library (no library code difference between net9 and net11 - runtime async benefits consumers, not library authors).
 - Heterogeneous `Task.WhenAll<T1, T2>` (does not exist in BCL).
 - Pooling, custom WhenAll, or other in-house allocations work.
 
@@ -59,18 +59,18 @@ Resulting NuGet asset selection:
 
 ### Generator change
 
-`src/TaskTupleAwaiter.Generator/TaskTupleExtensionsGenerator.cs` — only the `Items(int arity)` helper changes (or its call sites), so every call remains in `Task.WhenAll([tasks.Item1, ..., tasks.ItemN])` bracket form. This affects:
+`src/TaskTupleAwaiter.Generator/TaskTupleExtensionsGenerator.cs` - only the `Items(int arity)` helper changes (or its call sites), so every call remains in `Task.WhenAll([tasks.Item1, ..., tasks.ItemN])` bracket form. This affects:
 
-- `AppendTupleTaskAwaiterStruct` — typed awaiter constructor
-- `AppendTupleConfiguredTaskAwaitableStruct` — typed configured awaiter inner constructor
-- `AppendNonGenericArity` — both `GetAwaiter` and `ConfigureAwait` extension method bodies
+- `AppendTupleTaskAwaiterStruct` - typed awaiter constructor
+- `AppendTupleConfiguredTaskAwaitableStruct` - typed configured awaiter inner constructor
+- `AppendNonGenericArity` - both `GetAwaiter` and `ConfigureAwait` extension method bodies
 
 **No feature detection is needed.** The C# compiler picks the overload per target framework:
 
-- `netstandard2.0` / `net462` / `net8.0`: calls bind to `params Task[]` — compiles to `new Task[]{...}`, identical IL to today.
-- `net9.0`: calls bind to `ReadOnlySpan<Task>` — compiles to a stack-allocated buffer. Zero heap allocation for the task list.
+- `netstandard2.0` / `net462` / `net8.0`: calls bind to `params Task[]` - compiles to `new Task[]{...}`, identical IL to today.
+- `net9.0`: calls bind to `ReadOnlySpan<Task>` - compiles to a stack-allocated buffer. Zero heap allocation for the task list.
 
-Overload-resolution note: in the typed awaiter, the generic parameters `T1..TN` are distinct type parameters, so `Task.WhenAll<TResult>(params Task<TResult>[])` and its span sibling do not bind. Only the non-generic overloads (`params Task[]` and `ReadOnlySpan<Task>`) match — exactly what we want.
+Overload-resolution note: in the typed awaiter, the generic parameters `T1..TN` are distinct type parameters, so `Task.WhenAll<TResult>(params Task<TResult>[])` and its span sibling do not bind. Only the non-generic overloads (`params Task[]` and `ReadOnlySpan<Task>`) match - exactly what we want.
 
 The existing `hasAwaitOptionsProvider` feature-detection path stays as-is; it controls API surface (`ConfigureAwaitOptions` overload availability) and is unrelated to this TFM/overload-binding change.
 
@@ -91,7 +91,7 @@ test/TaskTupleAwaiter.Benchmarks/
 
 `TaskTupleAwaiter.Benchmarks.csproj`:
 
-- `<TargetFrameworks>net8.0;net9.0</TargetFrameworks>` — running benchmarks against both TFMs in one job produces a side-by-side allocation table.
+- `<TargetFrameworks>net8.0;net9.0</TargetFrameworks>` - running benchmarks against both TFMs in one job produces a side-by-side allocation table.
 - `<OutputType>Exe</OutputType>`, `<IsPackable>false</IsPackable>`.
 - `PackageReference Include="BenchmarkDotNet"`.
 - Same pattern as `TaskTupleAwaiter.AotSmokeTest`: remove the `Shouldly`, `Xunit` usings and `xunit.v3.mtp-v2` / `Shouldly` package references that `test/Directory.Build.props` injects, and set `TestingPlatformDotnetTestSupport=false` so `dotnet test` ignores this project. Set `<UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>`.
@@ -101,8 +101,8 @@ Benchmark coverage:
 - Arities: 2, 4, 8, 16 (covers typical use and worst case)
 - Typed (`(Task<int>, Task<int>, ...)`) and non-generic (`(Task, Task, ...)`) tuples
 - Two completion modes per arity:
-  - **Pre-completed** (`Task.FromResult`) — maximum signal-to-noise for allocation differences; the awaiter's hot path runs synchronously
-  - **Async** (single `Task.Yield`) — realistic completion path with state-machine resumption
+  - **Pre-completed** (`Task.FromResult`) - maximum signal-to-noise for allocation differences; the awaiter's hot path runs synchronously
+  - **Async** (single `Task.Yield`) - realistic completion path with state-machine resumption
 - `ConfigureAwait(false)` and `ConfigureAwait(ConfigureAwaitOptions.None)` variants under `ConfigureAwaitBenchmarks`
 - `[MemoryDiagnoser]` on every benchmark class so per-call allocations are reported
 
@@ -118,7 +118,7 @@ Result: `<TargetFrameworks>net8.0;net9.0;net11.0</TargetFrameworks>`.
 
 ## Testing & verification
 
-1. **Existing tests pass on every existing TFM.** The semantics of the awaiter don't change — only the allocation profile of the `WhenAll` call.
+1. **Existing tests pass on every existing TFM.** The semantics of the awaiter don't change - only the allocation profile of the `WhenAll` call.
 2. **Existing tests pass on the new net9.0 TFM.** `test/Directory.Build.props` already includes `net9.0` in `TargetFrameworks`, so the existing xUnit suite picks it up automatically.
 3. **AOT smoke test passes on net9.0.** Publishes successfully and the smoke-test program prints its expected output. Validates the generated code is trim-/AOT-safe under the new code path.
 4. **Benchmark report**, captured manually before and after the generator change. The expected outcome is `Allocated` per op drops by `sizeof(Task[N])` (24 + 8·N bytes on 64-bit) for every benchmark on net9.0, and is unchanged on net8.0. Mean time per op should be flat or slightly improved on net9.0 due to less GC pressure; net8.0 should be unchanged.

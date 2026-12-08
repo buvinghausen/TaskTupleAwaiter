@@ -26,7 +26,7 @@ jobs:
         - language: actions
           build-mode: none
         # Default setup scans C# with build-mode none, which never runs the source
-        # generator — and the library has no hand-authored sources, so there's
+        # generator - and the library has no hand-authored sources, so there's
         # nothing to analyze. A traced (manual) build lets the extractor see the
         # generated TaskTupleExtensions.g.cs as the compiler does.
         - language: csharp

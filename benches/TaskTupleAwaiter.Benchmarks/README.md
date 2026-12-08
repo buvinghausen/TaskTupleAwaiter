@@ -7,7 +7,7 @@ BenchmarkDotNet harness measuring the allocation and time profile of awaiting `V
 - Pre-completed (`Task.FromResult`) and async (`Task.Yield`) completion modes
 - `ConfigureAwait(bool)` and `ConfigureAwait(ConfigureAwaitOptions)` paths
 
-The harness runs on `net11.0` and consumes the library's `net10.0` asset — the same asset a .NET 11 app gets from the package. That asset's generated `Task.WhenAll(...)` call binds to `Task.WhenAll(ReadOnlySpan<Task>)`, so the `Task[N]` array is stack-allocated rather than heap-allocated (the original net8.0 → net9.0 comparison is recorded in `docs/superpowers/specs/2026-05-13-net9-span-whenall-benchmark-results.md`).
+The harness runs on `net11.0` and consumes the library's `net10.0` asset - the same asset a .NET 11 app gets from the package. That asset's generated `Task.WhenAll(...)` call binds to `Task.WhenAll(ReadOnlySpan<Task>)`, so the `Task[N]` array is stack-allocated rather than heap-allocated (the original net8.0 → net9.0 comparison is recorded in `docs/superpowers/specs/2026-05-13-net9-span-whenall-benchmark-results.md`).
 
 ## Running
 

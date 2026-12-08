@@ -53,7 +53,7 @@ The numbers in this doc are direct copies of the BDN markdown reports for the `n
 | Arity8_Async         | 3,021.31 ns | 57.586 ns | 59.137 ns | 0.0839 |    1075 B |
 | Arity16_Async        | 5,804.34 ns | 33.364 ns | 31.208 ns | 0.1450 |    1894 B |
 
-### net9.0 vs net8.0 — allocation delta
+### net9.0 vs net8.0 - allocation delta
 
 | Method               | net8.0 | net9.0 | Δ (B) | Δ (%) |
 |--------------------- |-------:|--------:|------:|------:|
@@ -96,7 +96,7 @@ The numbers in this doc are direct copies of the BDN markdown reports for the `n
 | Arity8_Async         | 2,868.08 ns |  52.956 ns | 49.535 ns | 2,870.56 ns | 0.0763 |     984 B |
 | Arity16_Async        | 5,742.70 ns | 102.436 ns | 95.819 ns | 5,723.73 ns | 0.1373 |    1814 B |
 
-### net9.0 vs net8.0 — allocation delta
+### net9.0 vs net8.0 - allocation delta
 
 | Method               | net8.0 | net9.0 | Δ (B) | Δ (%) |
 |--------------------- |-------:|--------:|------:|------:|
@@ -135,7 +135,7 @@ Spot checks of the `ConfigureAwait(bool)` and `ConfigureAwait(ConfigureAwaitOpti
 | NonGeneric_Arity4_Bool_False    |  69.85 ns | 1.593 ns |  4.697 ns | 0.0107 |     136 B |
 | NonGeneric_Arity16_Options_None | 205.68 ns | 4.472 ns | 13.187 ns | 0.0184 |     232 B |
 
-### net9.0 vs net8.0 — allocation delta
+### net9.0 vs net8.0 - allocation delta
 
 | Method                          | net8.0 | net9.0 | Δ (B) | Δ (%) |
 |-------------------------------- |-------:|--------:|------:|------:|
@@ -148,14 +148,14 @@ Spot checks of the `ConfigureAwait(bool)` and `ConfigureAwait(ConfigureAwaitOpti
 
 ## Headline summary
 
-For the most common consumer pattern — a typed tuple of pre-completed `Task<T>` values, arity 2–16 — a .NET 9 consumer sees:
+For the most common consumer pattern - a typed tuple of pre-completed `Task<T>` values, arity 2-16 - a .NET 9 consumer sees:
 
-- **Allocations: 40–57% lower** at arities 2/4/8 (where the eliminated `Task[N]` array dominates) and **20% lower** at arity 16 (where the state-machine box itself is the larger contributor).
-- **Mean time: 13–34% lower.** Some of that is the lack of the heap allocation; the rest comes from JIT improvements between .NET 8 and .NET 9 plus the inlining hints.
+- **Allocations: 40-57% lower** at arities 2/4/8 (where the eliminated `Task[N]` array dominates) and **20% lower** at arity 16 (where the state-machine box itself is the larger contributor).
+- **Mean time: 13-34% lower.** Some of that is the lack of the heap allocation; the rest comes from JIT improvements between .NET 8 and .NET 9 plus the inlining hints.
 
-The non-generic tuple path is even more dramatic at arity 16 (`-69%` allocation) because the non-generic awaiter has no per-`T` metadata in the box — the `Task[]` was a larger share of its total.
+The non-generic tuple path is even more dramatic at arity 16 (`-69%` allocation) because the non-generic awaiter has no per-`T` metadata in the box - the `Task[]` was a larger share of its total.
 
-The async (yielding) benchmarks see smaller proportional improvements because the async state machine itself dominates allocations — but they're consistently lower on net9.0 too, by `4–12%`.
+The async (yielding) benchmarks see smaller proportional improvements because the async state machine itself dominates allocations - but they're consistently lower on net9.0 too, by `4-12%`.
 
 ## Library DLL size
 
@@ -168,7 +168,7 @@ For reference, the shipped library binaries on the `7c98fd2` HEAD:
 | net8.0         |   57,856 B |
 | net9.0        |   64,512 B |
 
-Down from ~80–92 KB before dropping `record struct` to plain `readonly struct`. The `[MethodImpl]` attribute additions cost 0 B (the metadata fits within existing PE 4 KB alignment padding).
+Down from ~80-92 KB before dropping `record struct` to plain `readonly struct`. The `[MethodImpl]` attribute additions cost 0 B (the metadata fits within existing PE 4 KB alignment padding).
 
 ## Reproducing locally
 
