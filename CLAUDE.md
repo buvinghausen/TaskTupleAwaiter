@@ -30,7 +30,7 @@ hand-off.
 ```
 TaskTupleAwaiter/
 ├── src/
-│   ├── TaskTupleAwaiter/                  # Main library shell (net10.0, netstandard2.0)
+│   ├── TaskTupleAwaiter/                  # Main library shell (net10.0, net47, netstandard2.0)
 │   │                                      #   No hand-authored .cs sources - code is generated at build and compiled into the library.
 │   └── TaskTupleAwaiter.Generator/        # Roslyn incremental source generator (netstandard2.0)
 │       └── TaskTupleExtensionsGenerator.cs
@@ -68,7 +68,7 @@ TaskTupleAwaiter/
 | Concern | Choice |
 |---|---|
 | Language | C# 14.0 |
-| Library TFMs | net10.0, netstandard2.0 - deliberately **no** `net11.0` (see below) |
+| Library TFMs | net10.0, net47, netstandard2.0 - deliberately **no** `net11.0` (see below) |
 | Generator target | netstandard2.0 (Roslyn analyzer requirement) |
 | AOT-compatible TFMs | net10.0 (`<IsAotCompatible>true</IsAotCompatible>` via `IsTargetFrameworkCompatible`) |
 | Generator framework | Roslyn `IIncrementalGenerator` |
@@ -79,14 +79,14 @@ TaskTupleAwaiter/
 ## Key Design Decisions
 
 ### Target Frameworks
-- The library ships exactly one modern TFM, `net10.0`, plus `netstandard2.0` (which also serves .NET Framework 4.7.2+; `net462` was dropped ahead of its January 12, 2027 end of support, removing the `System.ValueTuple` dependency). **Do not add `net11.0`** (or later) - the maintainers want the package download kept minimal, and `net11.0` consumers resolve the `net10.0` asset, which already has the span `WhenAll` and `ConfigureAwaitOptions` overloads. Bump the single modern TFM only when its runtime goes out of support.
-- Tests still run on `net11.0`, `net10.0`, and `net472`, so the `net10.0` asset is verified on the newest runtime too. The `net472` leg is the **only** one that exercises the shipped `netstandard2.0` asset - keep it (and Mono in `test.sh`).
+- The library ships exactly one modern TFM, `net10.0`, plus `net47` and `netstandard2.0`. `net47` serves .NET Framework 4.7+, which has `System.ValueTuple` in-box, so it needs no package dependency and no .NET Standard facades. `netstandard2.0` covers everything else (including .NET Framework 4.6.2). `net462` was dropped ahead of its January 12, 2027 end of support, removing the `System.ValueTuple` dependency. **Do not add `net11.0`** (or later) - the maintainers want the package download kept minimal, and `net11.0` consumers resolve the `net10.0` asset, which already has the span `WhenAll` and `ConfigureAwaitOptions` overloads. Bump the single modern TFM only when its runtime goes out of support.
+- Tests still run on `net11.0`, `net10.0`, and `net472`, so the `net10.0` asset is verified on the newest runtime too. The `net472` leg is the **only** one that exercises the shipped `net47` asset - keep it (and Mono in `test.sh`). `net472` resolves `net47` as the nearer match, so the `netstandard2.0` asset gets its own run: `-p:TestNetStandard=true` (see `tests/unit/Directory.Build.props`) narrows the test project to `net472`, references the library with `SetTargetFramework=netstandard2.0`, and builds into `bin/netstandard2.0-asset/` / `obj/netstandard2.0-asset/`. CI and `test.sh` both run it.
 - `global.json` pins the .NET 11 RTM SDK (`11.0.100`, `rollForward: latestFeature`, `allowPrerelease: false`); CI, release, and CodeQL all read the SDK version from it.
 
 ### Source Generator (`TaskTupleExtensionsGenerator`)
 - Implements `IIncrementalGenerator` (not the older `ISourceGenerator`).
 - **Feature-detects** `ConfigureAwaitOptions` at compile time by resolving the type `System.Threading.Tasks.ConfigureAwaitOptions` from the target compilation - **do not use** `#if NET8_0_OR_GREATER` or preprocessor symbols.
-- Emits `Task.WhenAll([tasks.Item1, ..., tasks.ItemN])`. Overload binding is determined by the library TFM: `netstandard2.0` binds to `Task.WhenAll(params Task[])` (heap-allocated array), while `net10.0` (any `net9.0`+ TFM) binds to `Task.WhenAll(ReadOnlySpan<Task>)` and stack-allocates the buffer. No runtime feature detection needed for this - overload preference is purely a compiler/TFM concern.
+- Emits `Task.WhenAll([tasks.Item1, ..., tasks.ItemN])`. Overload binding is determined by the library TFM: `netstandard2.0` and `net47` bind to `Task.WhenAll(params Task[])` (heap-allocated array), while `net10.0` (any `net9.0`+ TFM) binds to `Task.WhenAll(ReadOnlySpan<Task>)` and stack-allocates the buffer. No runtime feature detection needed for this - overload preference is purely a compiler/TFM concern.
 - Emits a single file `TaskTupleExtensions.g.cs` into the `System.Threading.Tasks` namespace (suppressing `IDE0130`).
 - Arity-1 typed tuples (`ValueTuple<Task<T1>>`) delegate directly to the inner task's awaiter - no custom awaiter struct is generated.
 - Arities 2-16 emit `TupleTaskAwaiter<T1,...,TN>` and `TupleConfiguredTaskAwaitable<T1,...,TN>` `readonly struct` types per arity.
@@ -103,7 +103,12 @@ TaskTupleAwaiter/
 dotnet build
 ```
 
-**On Windows:** bare `dotnet test` works fine and runs the full matrix, including the net472 leg.
+**On Windows:** bare `dotnet test` works fine and runs the full matrix, including the net472 leg. To also
+test the shipped `netstandard2.0` asset (which bare `dotnet test` never loads), run:
+
+```sh
+dotnet test --project tests/unit/TaskTupleAwaiter.Tests -p:TestNetStandard=true
+```
 
 **On Linux/WSL2:** bare `dotnet test` (and even `dotnet test -f net472`) fails immediately with
 `Unhandled exception: ... Ensure you have a runnable project type ... A runnable project should
@@ -116,7 +121,7 @@ TFM up front, and net472 isn't launchable through the `dotnet` muxer on Linux. U
 ```
 
 It runs the modern TFMs one at a time via `dotnet test -f <tfm>` (net11.0/net10.0),
-then builds `TaskTupleAwaiter.Tests` for net472 and runs the resulting `.exe` directly under
+then builds `TaskTupleAwaiter.Tests` for net472 (once normally, once with `-p:TestNetStandard=true`) and runs each `.exe` directly under
 **Mono** (`sudo dnf install -y mono-complete` or equivalent - see `TOOLCHAIN.md` in the
 `buvinghausen` repo). Verified against the real MTP test host, not a build-only stand-in.
 `set -euo pipefail` - any failure stops the script with a non-zero exit.

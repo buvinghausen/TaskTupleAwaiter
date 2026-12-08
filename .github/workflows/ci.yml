@@ -39,6 +39,11 @@ jobs:
       # (some runs silently drop assemblies from the merge, reporting phantom 0% coverage).
       # Omitting it lets each host default to its own GUID-named *.cobertura.xml.
       run: dotnet test --no-build --coverage --coverage-output-format cobertura
+    - name: Test netstandard2.0 asset
+      # The net472 leg above resolves the library's net47 asset (NuGet's nearest match). This
+      # reruns it against the netstandard2.0 asset instead; TestNetStandard builds into its own
+      # bin/obj subfolders, so it restores and builds separately (no --no-build).
+      run: dotnet test --project tests/unit/TaskTupleAwaiter.Tests -p:TestNetStandard=true --coverage --coverage-output-format cobertura
     - name: Install ReportGenerator
       run: dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.*
     - name: Generate coverage report

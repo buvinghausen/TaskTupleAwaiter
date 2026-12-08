@@ -11,6 +11,19 @@
 		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
 	</PropertyGroup>
 
+	<!--
+		-p:TestNetStandard=true makes the net472 leg consume the library's netstandard2.0 asset instead of
+		net47 (NuGet's nearest match), so the shipped netstandard2.0 build gets tested too. It writes to its
+		own bin/obj subfolders so it never clobbers the regular net472 build.
+	-->
+	<PropertyGroup Condition="'$(TestNetStandard)' == 'true'">
+		<TargetFrameworks>net472</TargetFrameworks>
+		<BaseOutputPath>bin\netstandard2.0-asset\</BaseOutputPath>
+		<BaseIntermediateOutputPath>obj\netstandard2.0-asset\</BaseIntermediateOutputPath>
+		<!-- The SDK only excludes the redirected folders; keep the regular build's generated files out too. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="*" />
 		<PackageReference Include="Shouldly" Version="*" />

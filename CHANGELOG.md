@@ -11,9 +11,14 @@ see each [GitHub release](https://github.com/buvinghausen/TaskTupleAwaiter/relea
 Planned as **3.0.0**: removing a target framework is a breaking change. Implements
 [discussion #46](https://github.com/buvinghausen/TaskTupleAwaiter/discussions/46).
 
+### Added
+- **`net47` target.** .NET Framework 4.7 ships `System.ValueTuple` in-box, so this build needs no package dependencies
+  and no .NET Standard facades. **.NET Framework 4.7+** is the supported floor; the test suite runs against this build
+  on .NET Framework 4.7.2.
+
 ### Removed
-- **`net462` target.** .NET Framework 4.6.2 leaves support January 12, 2027. .NET Framework apps now get the
-  `netstandard2.0` build. **.NET Framework 4.7.2+** is the tested, supported floor.
+- **`net462` target.** .NET Framework 4.6.2 leaves support January 12, 2027. .NET Framework 4.6.2 apps now get the
+  `netstandard2.0` build.
 - **`System.ValueTuple` dependency.** It was needed only by `net462`, so the package now has no dependencies on any
   target. This also rules out the `System.ValueTuple` version mismatches behind
   [#34](https://github.com/buvinghausen/TaskTupleAwaiter/issues/34) (see 2.1.2 and 2.1.3).
@@ -22,8 +27,8 @@ Planned as **3.0.0**: removing a target framework is a breaking change. Implemen
 - The `netstandard2.0` build is now covered by the full test suite (run on .NET Framework 4.7.2). Previously that build
   shipped untested.
 
-### Using 3.x on .NET Framework 4.6.2-4.7.1
-These versions resolve the `netstandard2.0` build, which depends on .NET Standard facade assemblies (`netstandard.dll`,
+### Using 3.x on .NET Framework 4.6.2
+4.6.2 resolves the `netstandard2.0` build, which depends on .NET Standard facade assemblies (`netstandard.dll`,
 `System.Runtime.dll`, ...) copied next to your app. Those facades need **binding redirects**:
 
 - **SDK-style or `PackageReference` projects (console, WinForms, WPF, services):** redirects are generated
@@ -39,7 +44,7 @@ These versions resolve the `netstandard2.0` build, which depends on .NET Standar
   to `PackageReference`.
 
 A `FileLoadException` or `FileNotFoundException` for `netstandard`, `System.Runtime` or a `System.*` facade at startup
-almost always means a redirect is missing. .NET Framework 4.7.2+ has these facades built in and needs none of this.
+almost always means a redirect is missing. .NET Framework 4.7+ uses the `net47` build and needs none of this.
 Once your redirects are set up for 3.0, later 3.x releases won't need any new ones: the target frameworks and public
 API are expected to stay the same across the major version.
 
