@@ -8,15 +8,22 @@ see each [GitHub release](https://github.com/buvinghausen/TaskTupleAwaiter/relea
 
 ## [Unreleased]
 
-Planned as **3.0.0**: removing a target framework is a breaking change. Implements
+## [3.0.0] - 2026-12-08
+
+Removing target frameworks is a breaking change. Built with the .NET 11 SDK. Implements
 [discussion #46](https://github.com/buvinghausen/TaskTupleAwaiter/discussions/46).
 
 ### Added
+- **`net10.0` target.** This is now the single modern build: the span `Task.WhenAll` overload, the
+  `ConfigureAwait(ConfigureAwaitOptions)` overloads and `IsAotCompatible`. .NET 11 apps use it too.
 - **`net47` target.** .NET Framework 4.7 ships `System.ValueTuple` in-box, so this build needs no package dependencies
   and no .NET Standard facades. **.NET Framework 4.7+** is the supported floor; the test suite runs against this build
   on .NET Framework 4.7.2.
 
 ### Removed
+- **`net8.0` and `net9.0` targets.** Both reached end of support November 10, 2026. Apps still on .NET 8 or 9 fall back
+  to the `netstandard2.0` build, which has no `ConfigureAwait(ConfigureAwaitOptions)` overloads, so code that calls
+  them will no longer compile. Move to .NET 10+ or stay on 2.3.0.
 - **`net462` target.** .NET Framework 4.6.2 leaves support January 12, 2027. .NET Framework 4.6.2 apps now get the
   `netstandard2.0` build.
 - **`System.ValueTuple` dependency.** It was needed only by `net462`, so the package now has no dependencies on any
@@ -133,7 +140,8 @@ API are expected to stay the same across the major version.
 ### Changed
 - Releases publish to NuGet automatically. No code changes.
 
-[Unreleased]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/2.3.0...HEAD
+[Unreleased]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/2.3.0...3.0.0
 [2.3.0]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/2.1.3...2.2.0
 [2.1.3]: https://github.com/buvinghausen/TaskTupleAwaiter/compare/2.1.2...2.1.3
