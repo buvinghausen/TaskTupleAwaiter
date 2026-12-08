@@ -2,7 +2,11 @@
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
 		<Features>runtime-async=on</Features>
 	</PropertyGroup>
-	<ItemGroup>
+	<ItemGroup Condition="'$(TestNetStandard)' != 'true'">
 		<ProjectReference Include="..\..\..\src\TaskTupleAwaiter\TaskTupleAwaiter.csproj" />
+	</ItemGroup>
+	<!-- See TestNetStandard in tests/unit/Directory.Build.props. -->
+	<ItemGroup Condition="'$(TestNetStandard)' == 'true'">
+		<ProjectReference Include="..\..\..\src\TaskTupleAwaiter\TaskTupleAwaiter.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
 	</ItemGroup>
 </Project>

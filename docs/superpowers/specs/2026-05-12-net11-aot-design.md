@@ -1,4 +1,4 @@
-# TaskTupleAwaiter — .NET 11 compatibility + AOT support
+# TaskTupleAwaiter - .NET 11 compatibility + AOT support
 
 **Status:** Approved design
 **Date:** 2026-05-12
@@ -27,11 +27,11 @@
 | Project | Current | New |
 |---|---|---|
 | `TaskTupleAwaiter` (library) | `netstandard2.0;net462;net8.0` | `netstandard2.0;net462;net10.0;net11.0` |
-| `TaskTupleAwaiter.Generator` | `netstandard2.0` | (unchanged — Roslyn analyzer requirement) |
+| `TaskTupleAwaiter.Generator` | `netstandard2.0` | (unchanged - Roslyn analyzer requirement) |
 | `TaskTupleAwaiter.Tests` | `net10.0;net9.0;net8.0;net472` | `net11.0;net10.0;net9.0;net8.0;net472` |
 | `TaskTupleAwaiter.AotSmokeTest` (new) | n/a | `net10.0;net11.0` |
 
-**Rationale for the `net8.0` drop:** .NET 8 EOLs 2026-11-10 (per the comment already in `test/Directory.Build.props`), the day after .NET 11 GA. Consumers on .NET 8 still resolve to the `netstandard2.0` target — no behavioral break, just no AOT-tier optimization for that consumer.
+**Rationale for the `net8.0` drop:** .NET 8 EOLs 2026-11-10 (per the comment already in `test/Directory.Build.props`), the day after .NET 11 GA. Consumers on .NET 8 still resolve to the `netstandard2.0` target - no behavioral break, just no AOT-tier optimization for that consumer.
 
 ## 3. AOT annotations
 
@@ -47,7 +47,7 @@ This enables the Roslyn AOT analyzer on those TFMs. Because generated code does 
 
 ## 4. AOT smoke-test project
 
-Add `test/TaskTupleAwaiter.AotSmokeTest/` — a tiny console project that proves end-to-end AOT publishing works for a downstream consumer.
+Add `test/TaskTupleAwaiter.AotSmokeTest/` - a tiny console project that proves end-to-end AOT publishing works for a downstream consumer.
 
 ### Project shape
 
@@ -70,10 +70,10 @@ Add `test/TaskTupleAwaiter.AotSmokeTest/` — a tiny console project that proves
 
 Must exercise every generator codepath that could leak reflection or analyzer warnings:
 
-- Typed arity-1 (`ValueTuple<Task<T1>>`) — the special case that delegates directly to the inner task's awaiter.
-- Typed arity-2 and arity-16 — the boundaries of the awaiter struct generation loop.
-- Non-generic `Task` tuple arity-2 — exercises the non-generic section.
-- `ConfigureAwait(false)` and `ConfigureAwait(ConfigureAwaitOptions.None)` — exercises both `bool` and `ConfigureAwaitOptions` overloads.
+- Typed arity-1 (`ValueTuple<Task<T1>>`) - the special case that delegates directly to the inner task's awaiter.
+- Typed arity-2 and arity-16 - the boundaries of the awaiter struct generation loop.
+- Non-generic `Task` tuple arity-2 - exercises the non-generic section.
+- `ConfigureAwait(false)` and `ConfigureAwait(ConfigureAwaitOptions.None)` - exercises both `bool` and `ConfigureAwaitOptions` overloads.
 
 Implementation is a handful of `await` calls (one per coverage point above) with `Console.WriteLine` of destructured results to keep the linker from trimming them. The project's value is binary: it either publishes successfully under AOT or it doesn't.
 
@@ -118,8 +118,8 @@ Add AOT publish steps after `dotnet test`:
 
 ## 7. Documentation updates
 
-- **`README.md`** — update the compatibility table to list .NET 10 and .NET 11; drop .NET 8. Add a short "AOT support" bullet under Features. Mention Runtime Async compatibility explicitly.
-- **`CLAUDE.md`** — remove the stale reference to `TaskTupleExtensions.cs` as a "hand-authored fallback / reference implementation" (the file is gone; the source generator is the only source). Update the file-tree section to match reality.
+- **`README.md`** - update the compatibility table to list .NET 10 and .NET 11; drop .NET 8. Add a short "AOT support" bullet under Features. Mention Runtime Async compatibility explicitly.
+- **`CLAUDE.md`** - remove the stale reference to `TaskTupleExtensions.cs` as a "hand-authored fallback / reference implementation" (the file is gone; the source generator is the only source). Update the file-tree section to match reality.
 
 ## 8. Risks and mitigations
 
@@ -127,7 +127,7 @@ Add AOT publish steps after `dotnet test`:
 |---|---|
 | `actions/setup-dotnet@v5` does not yet recognize `11.0.*` channel on `windows-latest`. | Fall back to a pinned preview SDK build number until GA; gate AOT step behind SDK presence if necessary. |
 | `PublishAot=true` requires the target rid's native toolchain (`link.exe` on Windows). | `windows-latest` already has VS Build Tools installed; should work out of the box. |
-| Source generator emits code that the AOT analyzer flags only when consumed by a downstream AOT publish. | The smoke-test project IS the downstream consumer — its publish step catches this. |
+| Source generator emits code that the AOT analyzer flags only when consumed by a downstream AOT publish. | The smoke-test project IS the downstream consumer - its publish step catches this. |
 | `IDE0130` namespace-suppression pragma in generated output triggers an analyzer under AOT. | Unlikely; `IDE0130` is style-only. Will verify via the smoke-test. |
 | Generator's compile-time feature detection for `ConfigureAwaitOptions` misbehaves under .NET 11 compilations. | Detection already inspects the compilation's referenced assemblies (not preprocessor symbols), so it's unaffected by .NET 11. |
 
@@ -142,9 +142,9 @@ Add AOT publish steps after `dotnet test`:
 
 ## 10. References
 
-- [What's new in .NET 11 runtime — Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime)
-- [What's new in .NET 11 — Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview)
-- [Laurent Kempé — Exploring .NET 11 Preview 1 Runtime Async](https://laurentkempe.com/2026/02/14/exploring-net-11-preview-1-runtime-async-a-dive-into-the-future-of-async-in-net/)
-- [.NET 11 Preview 1 Arrives with Runtime Async — InfoQ](https://www.infoq.com/news/2026/02/dotnet-11-preview1/)
-- [.NET 11 Preview 3 — InfoQ](https://www.infoq.com/news/2026/04/dotnet-11-preview-3/)
-- [ConfigureAwait FAQ — .NET Blog](https://devblogs.microsoft.com/dotnet/configureawait-faq/)
+- [What's new in .NET 11 runtime - Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime)
+- [What's new in .NET 11 - Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview)
+- [Laurent Kempé - Exploring .NET 11 Preview 1 Runtime Async](https://laurentkempe.com/2026/02/14/exploring-net-11-preview-1-runtime-async-a-dive-into-the-future-of-async-in-net/)
+- [.NET 11 Preview 1 Arrives with Runtime Async - InfoQ](https://www.infoq.com/news/2026/02/dotnet-11-preview1/)
+- [.NET 11 Preview 3 - InfoQ](https://www.infoq.com/news/2026/04/dotnet-11-preview-3/)
+- [ConfigureAwait FAQ - .NET Blog](https://devblogs.microsoft.com/dotnet/configureawait-faq/)

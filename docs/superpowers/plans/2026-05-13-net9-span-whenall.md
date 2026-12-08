@@ -38,8 +38,8 @@
 
 **Files unchanged but referenced for context:**
 
-- `test/Directory.Build.props` — already targets `net11.0;net9.0;net8.0;net472` for test projects; the benchmark project will need to opt out of the inherited xUnit/Shouldly bits like the AOT smoke test does.
-- `Directory.Build.props` (root) — sets `LangVersion=latest`, no change needed.
+- `test/Directory.Build.props` - already targets `net11.0;net9.0;net8.0;net472` for test projects; the benchmark project will need to opt out of the inherited xUnit/Shouldly bits like the AOT smoke test does.
+- `Directory.Build.props` (root) - sets `LangVersion=latest`, no change needed.
 
 ---
 
@@ -60,7 +60,7 @@ Expected: build succeeds for all current TFMs (`netstandard2.0`, `net462`, `net8
 
 - [ ] **Step 3: Add `net9.0` to library `TargetFrameworks`**
 
-In `src/TaskTupleAwaiter/TaskTupleAwaiter.csproj`, replace the existing `PropertyGroup` block to declare the TFMs explicitly. Current file has no `<TargetFrameworks>` element because it inherits `<TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>` from a default — open the file and confirm where TFMs are declared, then add or extend that list to `netstandard2.0;net462;net8.0;net9.0`.
+In `src/TaskTupleAwaiter/TaskTupleAwaiter.csproj`, replace the existing `PropertyGroup` block to declare the TFMs explicitly. Current file has no `<TargetFrameworks>` element because it inherits `<TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>` from a default - open the file and confirm where TFMs are declared, then add or extend that list to `netstandard2.0;net462;net8.0;net9.0`.
 
 Concretely, the csproj should contain:
 
@@ -188,7 +188,7 @@ Expected: build succeeds for `net8.0` and `net9.0`. No warnings.
 - [ ] **Step 3: Run the benchmarks runner with `--help`**
 
 Run: `dotnet run -c Release --project test/TaskTupleAwaiter.Benchmarks -f net9.0 -- --help`
-Expected: BenchmarkDotNet help text printed. No exception. (No benchmark classes yet so `--list` would show zero items — `--help` is enough to confirm the entry point compiles and BDN initializes.)
+Expected: BenchmarkDotNet help text printed. No exception. (No benchmark classes yet so `--list` would show zero items - `--help` is enough to confirm the entry point compiles and BDN initializes.)
 
 - [ ] **Step 4: Commit**
 
@@ -586,7 +586,7 @@ git commit -m "Capture baseline benchmark numbers"
 ## Task 9: Update generator to emit bracket-form syntax (stylistic)
 
 **Files:**
-- Modify: `src/TaskTupleAwaiter.Generator/TaskTupleExtensionsGenerator.cs` — line ~308, the `Items` helper
+- Modify: `src/TaskTupleAwaiter.Generator/TaskTupleExtensionsGenerator.cs` - line ~308, the `Items` helper
 
 - [ ] **Step 1: Confirm baseline tests pass**
 
@@ -629,7 +629,7 @@ _whenAllAwaiter = Task.WhenAll([tasks.Item1, tasks.Item2]).GetAwaiter();
 - [ ] **Step 5: Run tests on every test TFM**
 
 Run: `dotnet test -c Release`
-Expected: all tests pass on every test TFM. Semantics are unchanged — only the IL shape of the `WhenAll` call differs per target.
+Expected: all tests pass on every test TFM. Semantics are unchanged - only the IL shape of the `WhenAll` call differs per target.
 
 - [ ] **Step 6: Commit**
 
@@ -764,13 +764,13 @@ Add:
 ```markdown
 ## Target frameworks
 
-- `netstandard2.0` — broadest compatibility
-- `net462` — .NET Framework consumers
-- `net8.0` — LTS
-- `net9.0` — STS; uses `Task.WhenAll(ReadOnlySpan<Task>)` to eliminate the per-await `Task[]` heap allocation
+- `netstandard2.0` - broadest compatibility
+- `net462` - .NET Framework consumers
+- `net8.0` - LTS
+- `net9.0` - STS; uses `Task.WhenAll(ReadOnlySpan<Task>)` to eliminate the per-await `Task[]` heap allocation
 ```
 
-(Adjust the wording to fit the existing README tone — keep the bullet about net9's allocation win.)
+(Adjust the wording to fit the existing README tone - keep the bullet about net9's allocation win.)
 
 - [ ] **Step 4: Verify both docs render correctly**
 
@@ -823,7 +823,7 @@ If any of those is missing, return to Task 8 or Task 10 to capture the missing d
 Run: `git log --oneline origin/master..HEAD`
 Expected: a clean linear sequence of ~12 commits, one per task, each with a descriptive message.
 
-- [ ] **Step 7: Plan complete — ready to push or open PR**
+- [ ] **Step 7: Plan complete - ready to push or open PR**
 
 No automatic push. Hand back to the user with the commit list and offer to open a PR.
 
@@ -835,6 +835,6 @@ No automatic push. Hand back to the user with the commit list and offer to open 
 - **No emojis** in any file modified or created.
 - **Don't `--no-verify` past failing hooks.** If a pre-commit hook fails, diagnose and fix rather than bypass.
 - **Generator output location** depends on the project's `obj/` structure and the analyzer's namespace. If you can't find `TaskTupleExtensions.g.cs` in the path given, run `dotnet build` with `-bl` to produce a binlog and inspect, or `find obj -name TaskTupleExtensions.g.cs`.
-- **BenchmarkDotNet artifacts** land in `BenchmarkDotNet.Artifacts/` adjacent to the project directory. Don't commit them — add to `.gitignore` if not already excluded (the repo's existing `.gitignore` likely covers `bin/` and `obj/` but not `BenchmarkDotNet.Artifacts/`; add an entry if missing).
+- **BenchmarkDotNet artifacts** land in `BenchmarkDotNet.Artifacts/` adjacent to the project directory. Don't commit them - add to `.gitignore` if not already excluded (the repo's existing `.gitignore` likely covers `bin/` and `obj/` but not `BenchmarkDotNet.Artifacts/`; add an entry if missing).
 - **If a `dotnet --list-sdks` doesn't show .NET 9** at Task 1, install it via your platform's installer or `winget install Microsoft.DotNet.SDK.9` before continuing. Don't try to suppress the missing-TFM error.
-- **If the collection expression fails to compile** on netstandard2.0/net462 at Task 9 (e.g., because of a `LangVersion` quirk), check `Directory.Build.props` — it sets `LangVersion=latest` which should handle C# 14 collection expressions on all TFMs. If not, the fallback is to feature-detect at the generator level (the spec's "Risks" section calls this out as the contingency path).
+- **If the collection expression fails to compile** on netstandard2.0/net462 at Task 9 (e.g., because of a `LangVersion` quirk), check `Directory.Build.props` - it sets `LangVersion=latest` which should handle C# 14 collection expressions on all TFMs. If not, the fallback is to feature-detect at the generator level (the spec's "Risks" section calls this out as the contingency path).
